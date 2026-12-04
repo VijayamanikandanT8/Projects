@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat · NEXORA AI{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+{% endblock %}
+{% block bodyclass %}app{% endblock %}
+{% block body %}
+<div class="shell" id="shell" data-conversation-id="{{ conversation_id }}" data-username="{{ user.get_username }}">
+  <aside class="sidebar" id="sidebar" aria-label="Conversations">
+    <div class="sb-top">
+      {% include "_logo.html" %}
+      <button class="icon-btn" id="collapseBtn" aria-label="Collapse sidebar" title="Collapse sidebar"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <button class="btn block" id="newChatBtn"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> New chat</button>
+    <input class="search" id="searchInput" type="search" placeholder="Search conversations" aria-label="Search conversations" autocomplete="off">
+    <nav class="convs" id="convList" aria-label="Conversation list"></nav>
+    <div class="sb-bottom">
+      <label class="toggle-row"><input type="checkbox" id="showArchived"> <span>Show archived</span></label>
+      <div class="user-row">
+        <span class="avatar">{{ user.get_username|slice:":1"|upper }}</span>
+        <span class="uname">{{ user.get_username }}</span>
+        <button class="icon-btn" data-theme-toggle aria-label="Toggle theme" title="Toggle theme"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <section class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <h2 id="convTitle" class="conv-title">New chat</h2>
+      <div class="selectors">
+        <select id="modeSelect" aria-label="AI mode">
+          <option value="general">General</option><option value="coding">Coding</option><option value="writing">Writing</option>
+          <option value="learning">Learning</option><option value="document">Document</option><option value="research">Research</option>
+        </select>
+        <select id="modelSelect" aria-label="AI model"></select>
+      </div>
+    </header>
+    <div class="banner" id="mockBanner" hidden></div>
+
+    <div class="scroller" id="scroller">
+      <div class="thread" id="thread"></div>
+      <div class="empty" id="empty">
+        <div class="orb big" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1>How can I help, <span class="grad">{{ user.get_username }}</span>?</h1>
+        <div class="quick" id="quick">
+          <button class="card glass" data-prompt="Explain how async/await works in Python with a short example.">
+            <b>Explain a concept</b><span>Async/await in Python</span></button>
+          <button class="card glass" data-prompt="Help me write a polite, professional email asking my manager for a deadline extension." data-mode="writing">
+            <b>Draft an email</b><span>Request a deadline extension</span></button>
+          <button class="card glass" data-prompt="Quiz me with 5 questions on the basics of photosynthesis, then wait for my answers." data-mode="learning">
+            <b>Quiz me</b><span>Photosynthesis basics</span></button>
+          <button class="card glass" data-prompt="Review this function and suggest improvements:\n\ndef f(x):\n    return [i*i for i in range(x) if i%2==0]" data-mode="coding">
+            <b>Review code</b><span>Refactor a Python function</span></button>
+        </div>
+      </div>
+    </div>
+    <button class="to-bottom" id="toBottom" aria-label="Scroll to bottom" hidden><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+
+    <footer class="composer-wrap">
+      <div class="composer glass">
+        <textarea id="input" rows="1" placeholder="Message NEXORA AI…" aria-label="Message" maxlength="20000"></textarea>
+        <button class="send" id="sendBtn" aria-label="Send message" disabled><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="send stop" id="stopBtn" aria-label="Stop generating" hidden><svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
+      </div>
+      <p class="hint">Enter to send · Shift+Enter for a new line · AI can make mistakes, so verify important information.</p>
+    </footer>
+  </section>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgTitle"></h3><p id="dlgText" class="muted"></p><input id="dlgInput" hidden maxlength="200"><div class="dlg-actions"><button value="cancel" class="btn ghost small" type="submit" formnovalidate>Cancel</button><button value="ok" class="btn small" id="dlgOk">OK</button></div></form></dialog>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign up · NEXORA AI{% endblock %}
+{% block bodyclass %}auth{% endblock %}
+{% block body %}
+<div class="ambient" aria-hidden="true"></div>
+<main class="auth-wrap">
+  <div class="auth-card glass">
+    <div class="orb small" aria-hidden="true"><i></i><i></i><i></i></div>
+    {% include "_logo.html" %}
+    <h1>Create your account</h1><p class="muted">Start your NEXORA workspace</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      {% for field in form %}
+      <label class="field"><span>{{ field.label }}</span>{{ field }}
+        {% for e in field.errors %}<small class="form-error">{{ e }}</small>{% endfor %}
+        {% if field.help_text and forloop.parentloop is None and "register" == "register" %}{% endif %}
+      </label>
+      {% endfor %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <button class="btn block" type="submit">Sign up</button>
+    </form>
+    <p class="alt">Have an account? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,9 @@
+.env
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+vector_store/*
+!vector_store/.gitkeep
+.venv/
+staticfiles/
